@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>离线练习册</title>
+<style>
+:root{--ink:#122f44;--muted:#446176;--sea:#00675d;--ocean:#084b67;--soft:#e5f5ef;--blue:#18588c;--line:#cfdee4;--paper:#fff;--warm:#a53c10;--sand:#fff2e8}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#eef4f5;font:16px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button,select{border:1px solid var(--line);background:white;border-radius:8px;padding:8px 14px;cursor:pointer}
+button:not(:disabled):hover,select:hover{border-color:var(--sea)}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #e68521;outline-offset:3px}
+[hidden]{display:none!important}
+header{background:#102f44;color:white;border-top:4px solid #43c19b}
+.top,main{max-width:1210px;margin:auto;padding:0 26px}
+.top,.line,.status,.actions,.tools,.progress-label,.reshead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{padding-top:20px;padding-bottom:20px}
+.brand{display:flex;align-items:center;gap:14px}
+h1,h2,h3,p{margin:0}h1{font-size:24px;line-height:1.35;letter-spacing:.04em}
+small,.sub,.caption{font-size:13px;color:var(--muted)}
+header small{color:#c6dfeb;letter-spacing:.06em}
+.logo{width:48px;height:48px;flex-shrink:0}
+.tools button{font-size:14px;color:white;background:transparent;padding:6px 9px;border:1px solid #547689;border-radius:7px}
+.tools button:hover{background:#284d61;border-color:#93dacf;text-decoration:none}
+main{padding-top:21px;padding-bottom:34px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs button{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:bold;padding:8px 14px;white-space:nowrap}
+.tabs .count{font:600 13px/1.5 system-ui;padding:0 5px;border-radius:5px;background:#ecf2f4;color:var(--muted)}
+.tabs [aria-pressed=true],.primary{background:var(--sea);color:white;border-color:var(--sea)}
+.tabs [aria-pressed=true] .count{color:#fff;background:#ffffff26}
+.primary:not(:disabled):hover{background:#00534c}
+.status{margin:12px 0 17px;font-size:14px;color:var(--muted)}
+.status p{max-width:810px}
+.status select{padding:5px 10px;background:#f9fcfd}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:18px;align-items:start}
+.card,aside{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 14px #1d485305;min-width:0}
+.card{padding:24px 30px}
+aside{padding:19px;position:sticky;top:10px}
+.label{display:inline-block;font-size:14px;letter-spacing:.03em;font-weight:700;color:var(--sea)}
+.pill{background:#e9f1f8;font-size:13px;border-radius:5px;padding:3px 9px;font-weight:bold;color:var(--blue)}
+h2{font-size:21px;line-height:1.65;letter-spacing:.01em;margin:17px 0;overflow-wrap:anywhere}
+#figure{display:block;background:#fff;border:1px solid #dce7ea;padding:12px;border-radius:10px;cursor:zoom-in;width:100%;margin:0 auto 16px}
+.frame{overflow:hidden;position:relative;margin:auto;display:block;width:100%}
+.frame img{display:block;width:100%;height:auto;user-select:none;pointer-events:none}
+#explanation{display:block;padding:6px;margin-top:10px;width:100%}
+#explanation[hidden]{display:none}
+#help p{margin-top:10px}
+.option span,.brand,.label,.notes{overflow-wrap:anywhere}
+.numeric strong{overflow-wrap:anywhere}
+.numeric input{min-width:0}
+h2,#why{white-space:pre-line}
+.caption{display:block;text-align:center;margin:8px 0 0}
+.answers{display:grid;gap:10px}
+.option{position:relative;display:flex;align-items:center;gap:13px;cursor:pointer;border:1px solid #cddde2;border-radius:9px;padding:11px 14px;min-height:52px;color:var(--ink);background:#fff}
+.option:not(.locked):hover{background:#f5fbfa;border-color:var(--sea)}
+.option input{margin:0;accent-color:var(--sea);flex-shrink:0;width:17px;height:17px}
+.letter{font:700 16px/1.6 system-ui;color:var(--muted)}
+.option:has(input:checked){border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea);background:#f0f9f5}
+.option.locked{cursor:default}
+.option.right{border-color:#62ac93;background:#eaf8ef;box-shadow:none}
+.option.wrong{border-color:#df9478;background:var(--sand);box-shadow:none}
+.mark{margin-left:auto;flex:none;font-size:13px;font-weight:700;color:var(--sea)}
+.wrong .mark{color:var(--warm)}
+.numeric{display:flex;gap:12px;align-items:center}
+.numeric input{background:#f9fcfd;border:1.5px solid #95b4c1;border-radius:9px;font-size:20px;padding:10px 12px;width:min(310px,80%)}
+.numeric strong{color:var(--ocean)}
+#hint{margin-top:8px}
+#warning{color:var(--warm);font-size:14px}
+.actions{border-top:1px solid #e6eef0;padding-top:17px;margin-top:19px}
+.actions>div{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{font-weight:600;font-size:15px}
+#feedback{border-left:4px solid var(--sea);background:#edf8f3;color:var(--ink);padding:14px 17px;border-radius:4px 9px 9px 4px;font-size:15px;margin-top:18px;overflow-wrap:anywhere}
+#feedback.miss{border-color:var(--warm);background:var(--sand)}
+#feedback strong{font-size:17px;color:var(--sea)}
+#feedback.miss strong{color:var(--warm)}
+#why{margin:5px 0 9px}
+.refs{display:flex;gap:10px 18px;flex-wrap:wrap;font-size:14px}
+.refs{color:var(--muted)}
+.progress-label{font-size:15px}
+progress{display:block;margin:10px 0 12px;border:0;height:7px;width:100%;accent-color:var(--sea);border-radius:99px;overflow:hidden}
+progress::-webkit-progress-bar{background:#e2ecef}
+progress::-webkit-progress-value{background:var(--sea)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;margin:0 0 18px}
+.stats div+div{border-left:1px solid var(--line)}
+.stats strong{font:700 22px/1.4 system-ui;display:block}
+.oktext{color:var(--sea)}.badtext{color:var(--warm)}
+#map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:362px;overflow-y:auto;padding:4px}
+#map button{padding:0;height:35px;font:600 14px/1.1 system-ui;border-radius:6px}
+#map .ok{background:var(--soft);color:#00574c;border-color:#badfce}
+#map .miss{background:var(--sand);color:var(--warm);border-color:#f1c2a4}
+#map .current{outline:2px solid var(--ink);outline-offset:1px}
+#mapTitle{font-size:15px;margin-bottom:6px}
+.smallrow{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #e2edef;padding-top:12px;margin-top:15px}
+.smallrow button{color:var(--blue);font-size:13px;border:0;padding:0}
+#saveNote{margin-top:15px}
+#empty{text-align:center;padding:55px 10px}
+#empty p{margin:10px auto 24px}
+.notes{font-size:13px;color:var(--muted);margin-top:18px;line-height:1.8}
+dialog{border:none;padding:23px;border-radius:14px;width:min(860px,95vw);max-height:90dvh;color:var(--ink)}
+dialog::backdrop{background:#0b2035b8}
+.reshead{position:sticky;top:-23px;padding:10px 0;background:#fff;z-index:2}
+.reshead h2{margin:0}
+.reshead button{padding:4px 12px}
+#zoom{width:min(1180px,97vw)}
+#zoom .frame{max-width:100%}
+#zoomBody{max-height:70dvh;overflow:auto;overscroll-behavior:contain}
+#zoomBody.enlarged .frame{max-width:none!important;width:min(1680px,200%)}
+#zoomTitle{font-size:16px}
+#zoom .reshead{gap:6px;font-size:14px}
+#zoom .reshead>div{display:flex;gap:6px}
+#zoom .reshead button{padding:5px 9px}
+#summary h3{font-size:24px;margin:14px 0}
+#summary p{margin:8px 0 16px}
+@media(max-width:930px){
+ .workspace{grid-template-columns:1fr}
+ aside{position:static}
+ #map{grid-template-columns:repeat(auto-fill,minmax(35px,1fr));max-height:245px}
+ .stats{max-width:420px;margin:0 auto 12px}
+ .tabs{gap:6px}
+ .tabs button{font-size:14px;padding:7px 11px}
+ .top,main{padding-left:17px;padding-right:17px}
+}
+@media(max-width:600px){
+ .top{padding-top:13px;padding-bottom:13px;gap:10px}
+ main{padding:13px 11px 23px}
+ .logo{width:38px;height:38px}
+ .brand{gap:10px}
+ h1{font-size:21px}
+ .tools{gap:7px}
+ .tools button{font-size:13px;padding:4px 8px}
+ .tabs{display:grid;grid-template-columns:1fr 1fr}
+ .tabs button{justify-content:space-between;font-size:14px;padding:8px;white-space:normal;gap:3px}
+ .tabs .count{font-size:12px}
+ .status{gap:8px;font-size:13px;margin:10px 2px}
+ .status select{max-width:100%;width:100%}
+ .card,aside{padding:16px}
+ h2{font-size:18px;margin:12px 0}
+ #figure{padding:6px}
+ .option{padding:9px 10px;font-size:15px;gap:8px}
+ .actions{gap:8px}
+ .actions button{font-size:14px;padding:8px 10px}
+ .label{font-size:13px}
+ #feedback{padding:11px}
+ .frame{touch-action:manipulation}
+ dialog{padding:16px}
+ .reshead{top:-16px}
+}
+</style></head>
+<body>
+<header><div class="top">
+<div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#063e50"/><path d="M8 24H40M24 8V40" stroke="#7298a5" stroke-width="1"/><path d="M6 24C12 24 12 11 18 11S24 37 30 37 36 24 42 24" fill="none" stroke="#8cf0ca" stroke-width="3" stroke-linecap="round"/></svg>
+<div><h1 id="title">离线练习册</h1><small id="subtitle"></small></div></div>
+<nav class="tools" aria-label="使用帮助"><button id="showHelp">使用说明</button></nav>
+</div></header>
+<main>
+<nav id="tabs" class="tabs" aria-label="选择练习范围"></nav>
+<div class="status"><p id="desc"></p><select id="chapter" aria-label="按主题筛选"></select></div>
+<div class="workspace">
+<article class="card" id="card">
+<section id="empty" hidden><h2>当前没有待订正的题</h2><p>做错的题会出现在这里，重新答对后移出。</p><button class="primary" id="start">开始练习</button></section>
+<section id="summary" hidden><h3 id="sumTitle"></h3><div id="sumText"></div><div class="actions"><button id="back">查看答题记录</button><button class="primary" id="continue"></button></div></section>
+<section id="question">
+<div class="line"><span class="label" id="origin"></span><span class="pill" id="type"></span></div>
+<h2 id="prompt"></h2>
+<button id="figure" type="button" aria-label="查看放大的题图" hidden></button>
+<form id="form" autocomplete="off">
+<div class="answers" id="answers" role="group" aria-labelledby="prompt"></div><p id="hint" class="sub"></p><p id="warning" role="alert"></p>
+<div id="feedback" aria-live="polite" hidden><strong id="result"></strong><p id="why"></p><button type="button" id="explanation" hidden aria-label="查看放大的解析图"></button><div class="refs" id="refs"></div></div>
+<div class="actions"><button type="button" id="prev">上一题</button><div><button type="button" id="retry" hidden>再做一次</button><button type="button" id="next">下一题</button><button type="submit" class="primary" id="submit">核对答案</button></div></div>
+</form></section></article>
+<aside>
+<div class="progress-label"><strong>本组进度</strong><span id="count"></span></div><progress id="progress" value="0" max="1"></progress>
+<div class="stats"><div><strong id="right" class="oktext">0</strong><small>已答对</small></div><div><strong id="wrong" class="badtext">0</strong><small>待订正</small></div><div><strong id="left">0</strong><small>未作答</small></div></div>
+<h3 id="mapTitle">答题卡</h3><div id="map" aria-label="题号导航"></div>
+<div class="smallrow"><button id="resume">跳到未答题</button><button id="reset">重置本组</button></div><p class="sub" id="saveNote"></p>
+</aside>
+</div>
+<div class="notes">每题按最近一次作答统计。多选题需选中全部正确选项。点击题图可放大，进入错题本可重新作答。</div>
+</main>
+<dialog id="zoom"><div class="reshead"><h2 id="zoomTitle">题图</h2><div><button id="enlarge" aria-pressed="false">再放大</button><button data-close>关闭</button></div></div><div id="zoomBody"></div></dialog>
+<dialog id="help"><div class="reshead"><h2>使用说明</h2><button data-close>关闭</button></div>
+<p>先选题组，再按主题筛选。点击答题卡上的题号可以跳题。提交后会显示答案和解析。</p>
+<p>数值题可以带题目指定的单位，也可以只填数字，支持小数和科学计数法。题目给出容差时，误差不超过容差就算答对。</p>
+<p>错题本会汇总所有题组中尚未订正的题。订正时本轮题号保持不变，重新进入错题本后会移除已答对的题。</p>
+<p>题库、题图和解析都在本文件中，不需要联网。记录只保存在当前浏览器中。换设备、移动文件、使用隐私模式或清理浏览器数据后，进度可能丢失。</p></dialog>
+<script type="application/json" id="bank">@@BANK@@</script>
+<script>
+'use strict';
+
+const el=id=>document.getElementById(id);
+const {title,questions,figures,version}=JSON.parse(el('bank').textContent);
+const decks=[...new Set(questions.map(q=>q.deck))];
+const titles=[...new Set(questions.map(q=>q.topic))];
+const modes=decks.map((name,i)=>[String(i),name]);
+modes.push(['miss','错题本']);
+el('title').textContent=title;
+el('subtitle').textContent='离线练习册　·　'+decks.length+' 组　·　'+questions.length+' 题';
+document.title=title+' · 离线练习册';
+// 用题库内容区分进度，替换答案或题图后不会复用旧判分。
+const key='offline-quiz-v1-'+version;
+let saved=true,historyMap=Object.create(null),mode='0',chapter='',index=0,group=[],trying=false,drilling=false;
+// 每题只存最后一次作答和正误。文件页面禁用存储时，仍可在当前窗口练习。
+try{
+ const raw=JSON.parse(localStorage.getItem(key)||'{}');
+ if(raw&&typeof raw==='object')for(const {id} of questions){
+  const entry=raw[id];
+  if(typeof entry?.value==='string'&&typeof entry.ok==='boolean') historyMap[id]=entry;
+ }
+ localStorage.setItem(key,JSON.stringify(historyMap));
+}catch{saved=false}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(historyMap))}catch{saved=false}
+}
+function textNode(tag,txt,cls=''){
+ const elem=document.createElement(tag);elem.textContent=txt;
+ if(cls)elem.className=cls;
+ return elem;
+}
+function inMode(m,q){return m==='miss'?historyMap[q.id]?.ok===false:q.deck===decks[Number(m)]}
+function drawTabs(){
+ el('tabs').replaceChildren();
+ for(const [m,title] of modes){
+  const btn=textNode('button',title);
+  btn.append(textNode('span',questions.filter(q=>inMode(m,q)).length,'count'));
+  btn.setAttribute('aria-pressed',String(m===mode));
+  btn.addEventListener('click',()=>openMode(m));
+  el('tabs').append(btn);
+ }
+}
+function openMode(m,c=''){
+ mode=m;chapter=c;drilling=m==='miss';trying=drilling;
+ const pool=questions.filter(q=>inMode(mode,q));
+ if(!pool.some(q=>q.topic===chapter))chapter='';
+ el('desc').textContent=drilling?'错题按最近一次作答更新，答对后会从下一轮移除。':'按顺序练习，也可以从答题卡直接跳转。';
+ el('chapter').replaceChildren(new Option('全部主题 · '+pool.length+' 题',''));
+ for(const name of titles){
+  const count=pool.filter(q=>q.topic===name).length;
+  if(count)el('chapter').add(new Option(name+' · '+count+' 题',name));
+ }
+ el('chapter').value=chapter;
+ // 订正时保持本轮顺序，重新进入分组才刷新错题队列。
+ group=pool.filter(q=>!chapter||q.topic===chapter);
+ index=Math.max(0,group.findIndex(q=>!historyMap[q.id]));
+ drawQuestion();
+}
+function makeFrame(id,large=false){
+ const box=document.createElement('span');box.className='frame';
+ if(!large)box.style.maxWidth='560px';
+ const img=new Image();img.alt=figures[id].alt;img.src=figures[id].data;img.draggable=false;
+ box.append(img);return box;
+}
+function drawFigure(button,id){
+ button.hidden=!id;button.replaceChildren();
+ if(!id)return;
+ button.append(makeFrame(id),textNode('span',figures[id].alt+'　点击放大','caption'));
+ button.onclick=()=>{
+  el('zoomTitle').textContent=figures[id].alt;
+  el('zoomBody').replaceChildren(makeFrame(id,true));
+  el('zoom').showModal();setMagnified(false);
+ };
+}
+function drawProgress(){
+ const ok=group.filter(q=>historyMap[q.id]?.ok).length;
+ const bad=group.filter(q=>historyMap[q.id]?.ok===false).length;
+ el('right').textContent=ok;el('wrong').textContent=bad;el('left').textContent=group.length-ok-bad;
+ el('count').textContent=mode==='miss'?ok+' / '+group.length+' 已订正':(ok+bad)+' / '+group.length;
+ el('progress').max=group.length||1;el('progress').value=mode==='miss'?ok:ok+bad;
+ el('map').replaceChildren();
+ group.forEach((q,n)=>{
+  const state=historyMap[q.id],btn=textNode('button',n+1,state?(state.ok?'ok':'miss'):'');
+  if(n===index){btn.classList.add('current');btn.setAttribute('aria-current','true')}
+  btn.title=q.topic+' · '+(state?state.ok?'答对':'待订正':'未作答');
+  btn.setAttribute('aria-label','第 '+(n+1)+' 题，'+btn.title);
+  btn.onclick=()=>go(n);el('map').append(btn);
+ });
+ el('resume').textContent=mode==='miss'?'跳到待订正':'跳到未答题';
+ el('resume').disabled=mode==='miss'?bad===0:ok+bad===group.length;
+ el('reset').hidden=mode==='miss';el('reset').disabled=!ok&&!bad;
+ el('saveNote').textContent=saved?'作答记录只保存在本机当前浏览器。':'此窗口无法保存本地记录，关闭后进度会清空。';
+ drawTabs();
+}
+function kind(q){return !q.options?'数值填空':q.answer.length>1?'多选题':q.options.length===2?'判断题':'单选题'}
+function drawQuestion(){
+ el('empty').hidden=group.length>0;el('summary').hidden=true;el('question').hidden=!group.length;
+ drawProgress();if(!group.length)return;
+ const q=group[index],old=historyMap[q.id];
+ const shown=old&&!trying;
+ el('origin').textContent=q.deck+'　/　'+q.topic;
+ el('type').textContent=kind(q)+'　'+(index+1)+' / '+group.length;
+ el('prompt').textContent=q.prompt;
+ drawFigure(el('figure'),q.figure);
+ el('answers').replaceChildren();el('warning').textContent='';
+ if(q.options){
+  q.options.forEach((value,i)=>{
+   const a=String.fromCharCode(65+i);
+   const option=document.createElement('label');option.className='option';
+   const input=document.createElement('input');input.type=q.answer.length>1?'checkbox':'radio';input.name='pick';input.value=a;
+   input.disabled=!!shown;input.checked=!!shown&&old.value.includes(a);
+   option.append(input,textNode('span',a,'letter'),textNode('span',value));
+   if(shown){
+    option.classList.add('locked');
+    if(q.answer.includes(a)){option.classList.add('right');option.append(textNode('span',input.checked?'正确':'漏选','mark'))}
+    else if(input.checked){option.classList.add('wrong');option.append(textNode('span','误选','mark'))}
+   }
+   el('answers').append(option);
+  });
+  el('hint').textContent=shown?'':q.answer.length>1?'多选题，选齐全部正确项后核对。':'选出一项，可按 Enter 核对。';
+ }else{
+  const box=document.createElement('label');box.className='numeric';const input=document.createElement('input');
+  input.name='number';input.id='number';input.type='text';input.inputMode='text';input.placeholder=q.unit?'按右侧单位填数':'输入数值';input.setAttribute('aria-label','数值答案 '+q.unit);
+  input.maxLength=24;input.disabled=!!shown;if(shown)input.value=old.value;
+  box.append(input,textNode('strong',q.unit));el('answers').append(box);
+  el('hint').textContent=shown?'':'可输入小数、正负号或科学计数法。'+(q.tol?' 允许误差 ±'+q.tol+' '+q.unit:'');
+ }
+ el('prev').disabled=index===0;
+ el('next').textContent=index===group.length-1?'本组小结':'下一题';
+ el('next').classList.toggle('primary',!!shown);
+ el('retry').hidden=!shown;el('submit').hidden=!!shown;
+ el('feedback').hidden=!shown;
+ if(shown){
+  el('feedback').className=old.ok?'':'miss';
+  const val=!q.options?String(q.answer)+(q.unit?' '+q.unit:''):q.options.length===2&&q.answer.length===1?q.options[q.answer==='A'?0:1]:[...q.answer].join('、');
+  el('result').textContent=(old.ok?'答对了':'再看这一步')+'　'+(q.options?'正确答案 ':'参考值 ')+val;
+  el('why').textContent=q.why;
+  drawFigure(el('explanation'),q.solution);
+  el('refs').textContent=q.ref||'';
+ }
+ const current=el('map').querySelector('.current');
+ if(current){const bounds=current.getBoundingClientRect(),map=el('map').getBoundingClientRect();if(bounds.bottom>map.bottom||bounds.top<map.top)el('map').scrollTop+=bounds.top-map.top-map.height/2}
+}
+
+// 数值答案保留符号，统一全角数字和常见负号。不能用不同量纲的数字替代。
+function parseNumber(raw,unit){
+ let s=raw.normalize('NFKC').trim().replace(/[−–—﹣]/g,'-').replace(/μ/g,'µ');
+ const u=unit.normalize('NFKC').replace(/μ/g,'µ');
+ if(u&&s.endsWith(u))s=s.slice(0,-u.length).trim();
+ if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))return null;
+ const val=Number(s);return Number.isFinite(val)?val:null;
+}
+function check(e){
+ e.preventDefault();
+ if(el('submit').hidden||!group.length)return;
+ const q=group[index];let value,ok;
+ if(q.options){
+  value=[...el('answers').querySelectorAll('input:checked')].map(inp=>inp.value).join('');
+  if(!value){el('warning').textContent='请先选择答案。';return}
+  ok=value===q.answer;
+ }else{
+  value=el('number').value.trim();
+  const n=parseNumber(value,q.unit);
+  if(n===null){el('warning').textContent='请按题目单位输入数值，注意正负号。';return}
+  // 仅补偿浮点舍入，极小数的零容差题不能使用固定阈值。
+  const margin=Number.EPSILON*Math.max(Math.abs(n),Math.abs(q.answer),q.tol);
+  ok=Math.abs(n-q.answer)<=q.tol+margin;
+ }
+ historyMap[q.id]={value,ok};save();trying=false;
+ drawQuestion();
+ if(el('next').getBoundingClientRect().bottom>window.innerHeight)el('next').scrollIntoView({block:'end'});
+ el('next').focus({preventScroll:true});
+}
+function go(n){
+ if(n<0||n>=group.length)return;
+ index=n;trying=drilling&&historyMap[group[n].id]?.ok===false;drawQuestion();
+ if(el('card').getBoundingClientRect().top<0)el('card').scrollIntoView({block:'start'});
+}
+function summary(){
+ const wrong=group.filter(q=>historyMap[q.id]?.ok===false);
+ const left=group.filter(q=>!historyMap[q.id]);
+ el('question').hidden=true;el('summary').hidden=false;
+ el('sumTitle').textContent='本组答对 '+(group.length-left.length-wrong.length)+' / '+group.length+' 题';
+ el('sumText').replaceChildren(textNode('p','剩余 '+left.length+' 题未答，'+wrong.length+' 题待订正。'));
+ for(const topic of titles){
+  const count=wrong.filter(q=>q.topic===topic).length;
+  if(count)el('sumText').append(textNode('p',topic+'　'+count+' 题待订正'));
+ }
+ const b=el('continue');
+ if(left.length){b.textContent='完成未答题';b.onclick=()=>go(group.indexOf(left[0]))}
+ else if(wrong.length){b.textContent='订正本组错题';b.onclick=()=>{group=wrong;index=0;drilling=true;trying=true;drawQuestion();el('desc').textContent='本轮只练上组答错的题，点选题组可回到完整范围。';}}
+ else{
+  const next=mode==='miss'?0:(Number(mode)+1)%decks.length;
+  b.textContent=decks.length===1?'返回题组':'切到'+decks[next];b.onclick=()=>openMode(String(next));
+ }
+ if(el('card').getBoundingClientRect().top<0)el('card').scrollIntoView({block:'start'});
+}
+el('chapter').onchange=e=>openMode(mode,e.target.value);
+el('form').onsubmit=check;
+el('prev').onclick=()=>go(index-1);
+el('next').onclick=()=>index+1===group.length?summary():go(index+1);
+el('retry').onclick=()=>{trying=true;drawQuestion();el('answers').querySelector('input')?.focus({preventScroll:true})};
+el('resume').onclick=()=>go(group.findIndex(q=>mode==='miss'?historyMap[q.id]?.ok===false:!historyMap[q.id]));
+el('reset').onclick=()=>{
+ if(!confirm('要清除当前筛选范围内 '+group.length+' 题的答题记录吗？其他分组会保留。'))return;
+ group.forEach(q=>delete historyMap[q.id]);save();openMode(mode,chapter);
+};
+el('start').onclick=()=>openMode('0');
+el('back').onclick=()=>go(index);
+// 放大后允许在手机上水平滚动查看题图细节。
+function setMagnified(on){
+ const wrap=el('zoomBody');wrap.classList.toggle('enlarged',on);
+ el('enlarge').textContent=on?'适应窗口':'再放大';
+ el('enlarge').setAttribute('aria-pressed',String(on));
+ wrap.scrollTop=0;wrap.scrollLeft=0;
+}
+el('enlarge').onclick=()=>setMagnified(!el('zoomBody').classList.contains('enlarged'));
+el('showHelp').onclick=()=>el('help').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&!(e.clientX>=d.getBoundingClientRect().left&&e.clientX<=d.getBoundingClientRect().right&&e.clientY>=d.getBoundingClientRect().top&&e.clientY<=d.getBoundingClientRect().bottom))d.close()}));
+openMode('0');
+</script>
+</body></html>

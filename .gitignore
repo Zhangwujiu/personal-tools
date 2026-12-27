@@ -1,0 +1,21 @@
+# 构建产物和本地测试输出
+**/bin/
+**/dist/
+**/__pycache__/
+**/node_modules/
+*.obj
+*.exe
+*.pdb
+*.zip
+*.py[cod]
+*.log
+preview_test_*.png
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 自建题库和本机配置请在仓库外保存
+.env
+.env.*
+offline-quiz/local/
